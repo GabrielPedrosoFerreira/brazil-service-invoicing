@@ -1,0 +1,121 @@
+# Brazil Service Invoicing
+
+[![CI](https://github.com/GabrielPedrosoFerreira/brazil-service-invoicing/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielPedrosoFerreira/brazil-service-invoicing/actions/workflows/ci.yml)
+![.NET](https://img.shields.io/badge/.NET-10-512BD4)
+![Angular](https://img.shields.io/badge/Angular-planned-DD0031)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+**An application that lets small Brazilian companies issue their service invoices in one click, following the new national government standard and the 2026 tax reform.**
+
+> **In plain words:** in Brazil, every company that sells a service must issue an electronic invoice to the government, called **NFS-e** (*Nota Fiscal de Serviço Eletrônica*). Until recently each city had its own system; now there is a single national one, and new taxes are being added to every invoice. This project automates that process, from filling in the invoice to sending it to the government and keeping its records.
+
+> **Status:** early stage — foundation, architecture and first domain rules. See the [roadmap](#roadmap).
+
+## The story behind it
+
+| | |
+| --- | --- |
+| **Situation** | Brazil is replacing hundreds of city-level invoicing systems with one **National NFS-e** standard, while a tax reform (2026–2033) adds two new taxes, **IBS** and **CBS**, to every invoice. Small businesses that issue a few invoices a month still do it by hand in a government portal or pay for third-party platforms. |
+| **Task** | Build a small, reliable issuer that a micro-company under the *Simples Nacional* regime can use every month without tax knowledge, while staying correct as the rules change. |
+| **Action** | Model the tax rules in a well-tested domain layer (DDD), separate writes from reads (CQRS), integrate with the official government API, and keep certificates and credentials out of the code. The first rule delivered validates company IDs (CNPJ), including the new alphanumeric format adopted in July 2026. |
+| **Result (target)** | Monthly invoicing reduced to a single click from a saved template, with the new tax fields filled in automatically and an auditable history of every invoice sent. |
+
+## What it will do
+
+- Issue invoices through the official **National NFS-e API**.
+- Keep an invoice template per customer, so recurring invoices take one click.
+- Calculate and display the new IBS/CBS tax fields.
+- Store every issued invoice and its XML file for auditing.
+- Support the monthly *Simples Nacional* tax declaration (PGDAS-D).
+
+## Engineering principles
+
+- **Correctness first:** tax rules live in the domain layer and are covered by unit tests.
+- **Simplicity:** no feature or abstraction before there is a real need for it.
+- **Security:** digital certificates (e-CNPJ A1) and API credentials are never stored in the repository; they are loaded from a secret store.
+- **Traceability:** every request sent to government APIs is logged and can be audited.
+
+## Planned architecture
+
+The backend follows **Clean Architecture** with **Domain-Driven Design (DDD)** and **CQRS**, keeping each layer focused on a single responsibility.
+
+```mermaid
+flowchart LR
+    UI[Angular SPA] -->|HTTPS / REST| API[ASP.NET Core API]
+    API --> APP[Application<br/>commands and queries]
+    APP --> DOM[Domain<br/>entities, value objects, rules]
+    APP --> INF[Infrastructure<br/>persistence, gateways]
+    INF --> DB[(Database)]
+    INF --> NFSE[National NFS-e API]
+    INF --> KV[Secret store<br/>certificate and credentials]
+```
+
+| Layer | Responsibility |
+| --- | --- |
+| **Domain** | Entities, value objects and business rules (e.g. `Cnpj`, service invoice, tax breakdown). No external dependencies. |
+| **Application** | Use cases as commands (`IssueServiceInvoice`) and queries (`GetIssuedInvoices`), validation and orchestration. |
+| **Infrastructure** | Database access, National NFS-e API client, XML signing with the e-CNPJ certificate. |
+| **API** | ASP.NET Core endpoints, versioned (`/api/v1`) and documented with OpenAPI. |
+| **Web** | Angular SPA for issuing and browsing invoices. |
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Backend | C#, .NET 10, ASP.NET Core |
+| Frontend | Angular, TypeScript (planned) |
+| Testing | xUnit, code coverage with Coverlet |
+| API docs | OpenAPI |
+| CI/CD | GitHub Actions (Azure DevOps Pipelines also considered) |
+| Cloud | Azure (App Service, Key Vault) — planned |
+
+## Getting started
+
+Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download).
+
+```bash
+git clone https://github.com/GabrielPedrosoFerreira/brazil-service-invoicing.git
+cd brazil-service-invoicing
+dotnet build
+dotnet test
+dotnet run --project src/NfseIssuer.Api
+```
+
+The API exposes a health check at `GET /health` and, in development, the OpenAPI document at `GET /openapi/v1.json`.
+
+## Project structure
+
+```text
+src/
+  NfseIssuer.Api/         ASP.NET Core API (entry point)
+  NfseIssuer.Domain/      Domain model and business rules
+tests/
+  NfseIssuer.Domain.Tests/ Unit tests for the domain
+```
+
+New layers (Application, Infrastructure, Web) will be added when the first use case needs them.
+
+## Roadmap
+
+- [x] Repository foundation, solution skeleton and CI
+- [x] `Cnpj` value object supporting the new alphanumeric CNPJ format (July 2026)
+- [ ] Service invoice domain model (provider, customer, service, amounts, IBS/CBS)
+- [ ] Customer invoice templates
+- [ ] Application layer with CQRS commands and queries
+- [ ] National NFS-e API client (DPS submission, query and cancellation)
+- [ ] XML digital signature with e-CNPJ A1 certificate
+- [ ] Persistence and invoice history
+- [ ] Angular frontend
+- [ ] API versioning and full OpenAPI documentation
+- [ ] Deployment to Azure with secrets in Key Vault
+- [ ] PGDAS-D support (monthly Simples Nacional declaration)
+
+## Conventions
+
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`).
+- **Code:** official [C# coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions) and the [Angular style guide](https://angular.dev/style-guide); warnings are treated as errors.
+- **Tests:** `Method_Scenario_ExpectedResult` naming; domain rules are written test-first.
+
+## License
+
+Distributed under the [MIT License](LICENSE).
