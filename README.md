@@ -134,9 +134,26 @@ Real fiscal data, certificates and credentials never enter this public repositor
 
 Key decisions are recorded as ADRs in [`docs/adr`](docs/adr): TypeScript end to end (NestJS and Angular), direct integration with the National NFS-e API, the official PGDAS-D API for the monthly tax slip, secret protection, test-first releases and Azure free-tier hosting.
 
+## Branching and release flow
+
+`main` is production and is protected. Every change goes through `develop` first:
+
+```mermaid
+flowchart LR
+    F[feat/* or fix/*] -->|pull request| D[develop]
+    D -->|CI passes| P{Pull request<br/>develop → main}
+    P -->|CI + promotion guard pass| M[main / production]
+```
+
+1. Changes are committed to `develop` (directly or through a `feat/*` / `fix/*` pull request).
+2. CI runs on `develop`: lint, build, unit and end-to-end tests, and the secret and fiscal data scan.
+3. When `develop` is green, a pull request from `develop` to `main` promotes the release.
+4. `main` only accepts that merge when all checks pass and the source branch is `develop`. Direct pushes, force pushes and branch deletion are blocked by a GitHub ruleset.
+
+Details in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Conventions
 
-- **Branches:** changes land on `develop` first and are promoted to `main` (production) only through a pull request after CI passes; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`).
 - **Code:** [NestJS](https://docs.nestjs.com/) and [Angular style guide](https://angular.dev/style-guide) conventions, TypeScript strict mode, Oxlint and Prettier.
 - **Tests:** behavior-focused descriptions; domain rules are written test-first.
