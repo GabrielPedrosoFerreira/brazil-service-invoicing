@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NfseIssuer.Api/NfseIssuer.Api.csproj" />
+    <Project Path="src/NfseIssuer.Domain/NfseIssuer.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NfseIssuer.Domain.Tests/NfseIssuer.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
