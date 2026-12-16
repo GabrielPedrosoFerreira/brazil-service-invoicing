@@ -11,7 +11,8 @@ The most sensitive asset is the company's e-CNPJ A1 digital certificate: with th
 
 Mandatory from the first commit (V1):
 
-- `.gitignore` blocks certificates and keys (`*.pfx`, `*.p12`, `*.pem`, `*.key`), `.env` files, local databases and folders with issued invoices.
+- `.gitignore` blocks certificates and keys (`*.pfx`, `*.p12`, `*.pem`, `*.key`), `.env` files, local databases, logs, and invoice files (`*.xml`, `*.pdf`); runtime data is written to an ignored `data/` folder.
+- A forbidden-files check fails the commit and the CI pipeline if any of those files is forced in with `git add -f`.
 - Secrets only in environment variables; `.env.example` documents the variable names with empty values.
 - The certificate file lives outside the repository.
 - [gitleaks](https://github.com/gitleaks/gitleaks) runs as a pre-commit hook and in the CI pipeline to block committed secrets.

@@ -1,6 +1,14 @@
-# Blocks commits that contain secrets. Setup: `pip install pre-commit && pre-commit install`
+# Blocks commits that contain secrets or real fiscal data.
+# Setup: `pip install pre-commit && pre-commit install`
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: forbidden-files
+        name: Block certificates, invoices and databases
+        entry: scripts/check-forbidden-files.sh --staged
+        language: script
+        pass_filenames: false

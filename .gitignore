@@ -29,8 +29,18 @@ Thumbs.db
 *.db
 *.sqlite
 *.sqlite3
-# Issued invoices and tax documents (XML, PDF) contain taxpayer data
+# Runtime data: the application writes everything under data/ (outside Git)
+data/
+# Issued invoices, tax documents and exports contain taxpayer data
 invoices/
 documents/
 storage/
-*.invoice.xml
+exports/
+*.xml
+*.pdf
+*.csv
+*.xlsx
+!backend/test/fixtures/**
+# Logs
+logs/
+*.log

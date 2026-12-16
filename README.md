@@ -128,10 +128,7 @@ Later versions: Azure Key Vault and encryption at rest (V2); multi-user support 
 
 ## Security
 
-- Certificates, keys, `.env` files, local databases and issued invoices are blocked by [`.gitignore`](.gitignore).
-- Secrets come from environment variables; see [`.env.example`](.env.example).
-- [gitleaks](https://github.com/gitleaks/gitleaks) scans every push in CI and can run locally as a pre-commit hook (`pip install pre-commit && pre-commit install`).
-- Details in [ADR 0003](docs/adr/0003-protect-secrets-from-day-one.md).
+Real fiscal data, certificates and credentials never enter this public repository: `.gitignore`, a forbidden-files check and gitleaks run on every commit and in CI. Runtime data goes to an ignored `data/` folder, and production secrets go to Azure Key Vault. Details in [SECURITY.md](SECURITY.md).
 
 ## Architecture decisions
 
