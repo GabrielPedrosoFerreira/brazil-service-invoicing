@@ -34,7 +34,7 @@
 - Keep an invoice template per customer, so recurring invoices take one click.
 - Calculate and display the new IBS/CBS tax fields.
 - Store every issued invoice and its Extensible Markup Language (XML) file for auditing.
-- Support the monthly *Simples Nacional* tax declaration through the *Programa Gerador do Documento de Arrecadação do Simples Nacional – Declaratório* (PGDAS-D).
+- Submit the monthly *Simples Nacional* tax declaration through the *Programa Gerador do Documento de Arrecadação do Simples Nacional – Declaratório* (PGDAS-D) and generate the tax payment slip, the *Documento de Arrecadação do Simples Nacional* (DAS), after an explicit user confirmation.
 
 ## Engineering principles
 
@@ -105,18 +105,31 @@ New layers (Application, Infrastructure, Web) will be added when the first use c
 
 ## Roadmap
 
-- [x] Repository foundation, solution skeleton and CI
-- [x] `Cnpj` value object supporting the new alphanumeric CNPJ format (July 2026)
-- [ ] Service invoice domain model (provider, customer, service, amounts, IBS/CBS)
-- [ ] Customer invoice templates
-- [ ] Application layer with CQRS commands and queries
-- [ ] National NFS-e API client (submission of the *Declaração de Prestação de Serviço* (DPS), the service declaration that generates the invoice, query and cancellation)
-- [ ] XML digital signature with e-CNPJ A1 certificate
-- [ ] Persistence and invoice history
-- [ ] Angular frontend
-- [ ] API versioning and full OpenAPI documentation
-- [ ] Deployment to Azure with secrets in Key Vault
-- [ ] PGDAS-D support (monthly Simples Nacional declaration)
+Small stages, each with a verifiable definition of done. Nothing real is sent before it passes a test environment or simulation ([ADR 0004](docs/adr/0004-test-before-anything-real-is-sent.md)).
+
+- [x] **Foundation:** repository, solution skeleton, CI pipeline, secret scanning and Architecture Decision Records (ADRs)
+- [x] **First domain rule:** `Cnpj` value object supporting the alphanumeric format (July 2026)
+- [ ] **Stage 0 – Prerequisites:** e-CNPJ A1 certificate, government API credentials, tax setup confirmed with the accountant
+- [ ] **Stage 1 – Invoice spike:** build, validate (official XSD schemas) and sign a service declaration, then send it to the restricted production environment
+- [ ] **Stage 2 – Tax slip spike:** calculate the monthly DAS locally and match it against previously paid slips
+- [ ] **Stage 3 – Domain and tests:** service invoice, Simples Nacional assessment and DAS models, with CQRS commands and queries
+- [ ] **Stage 4 – First test invoice:** issue, query and cancel commands with idempotency, authorized in the test environment
+- [ ] **Stage 5 – Angular UI:** monthly screen with pre-filled invoice, tax preview, explicit confirmation before submission, XML/PDF download and certificate expiry alert
+- [ ] **Stage 6 – Parallel run:** first real month reviewed by the accountant before submission
+- [ ] **Stage 7 – Go live:** fully autonomous monthly cycle
+
+Later versions: Azure Key Vault and encryption at rest (V2); multi-user support with per-user secrets and audit trail (V3).
+
+## Security
+
+- Certificates, keys, `.env` files, local databases and issued invoices are blocked by [`.gitignore`](.gitignore).
+- Secrets come from environment variables; see [`.env.example`](.env.example).
+- [gitleaks](https://github.com/gitleaks/gitleaks) scans every push in CI and can run locally as a pre-commit hook (`pip install pre-commit && pre-commit install`).
+- Details in [ADR 0003](docs/adr/0003-protect-secrets-from-day-one.md).
+
+## Architecture decisions
+
+Key decisions are recorded as ADRs in [`docs/adr`](docs/adr): direct integration with the National NFS-e API, the official PGDAS-D API for the monthly tax slip, secret protection, test-first releases and Azure free-tier hosting.
 
 ## Conventions
 
