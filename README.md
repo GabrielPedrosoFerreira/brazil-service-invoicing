@@ -7,9 +7,9 @@
 
 **Full stack application that lets small Brazilian companies issue their service invoices in one click, following the new national government standard and the 2026 tax reform.**
 
-**Keywords:** .NET 10 · C# · ASP.NET Core · REST API · Angular · TypeScript · Domain-Driven Design (DDD) · Command Query Responsibility Segregation (CQRS) · Clean Architecture · Test-Driven Development (TDD) · xUnit · Continuous Integration/Continuous Deployment (CI/CD) · GitHub Actions · Microsoft Azure
+**Keywords:** .NET 10 · C# · ASP.NET Core · RESTful Application Programming Interface (REST API) · Angular · TypeScript · Domain-Driven Design (DDD) · Command Query Responsibility Segregation (CQRS) · Clean Architecture · Test-Driven Development (TDD) · xUnit · Continuous Integration/Continuous Deployment (CI/CD) · GitHub Actions · Microsoft Azure
 
-> **In plain words:** in Brazil, every company that sells a service must issue an electronic invoice to the government, called **NFS-e** (*Nota Fiscal de Serviço Eletrônica*, or electronic service invoice). Until recently each city had its own system; now there is a single national one, and new taxes are being added to every invoice. This project automates that process, from filling in the invoice to sending it to the government and keeping its records.
+> **In plain words:** in Brazil, every company that sells a service must issue an electronic invoice to the government, called *Nota Fiscal de Serviço Eletrônica* (**NFS-e**), the electronic service invoice. Until recently each city had its own system; now there is a single national one, and new taxes are being added to every invoice. This project automates that process, from filling in the invoice to sending it to the government and keeping its records.
 
 > **Status:** early stage — foundation, architecture and first domain rules. See the [roadmap](#roadmap).
 
@@ -19,12 +19,12 @@
 
 **Task:** Build a small, reliable issuer that a micro-company under the *Simples Nacional* regime (Brazil's simplified tax system for small businesses) can use every month without tax knowledge, while staying correct as the rules change.
 
-**Action:** Model the tax rules in a well-tested domain layer with Domain-Driven Design (DDD), separate writes from reads with Command Query Responsibility Segregation (CQRS), integrate with the official government REST API, and keep certificates and credentials out of the code.
+**Action:** Model the tax rules in a well-tested domain layer with DDD, separate writes from reads with CQRS, integrate with the official government REST API, and keep certificates and credentials out of the code.
 
 **Result so far:**
 
-- Built a `Cnpj` value object in C# that validates the Brazilian company registration number (*Cadastro Nacional da Pessoa Jurídica*), including the new alphanumeric format adopted in July 2026, covered by 18 xUnit tests with 100% line coverage and 96% branch coverage.
-- Set up a Continuous Integration (CI) pipeline in GitHub Actions that builds the .NET 10 solution, runs every test and publishes the coverage report on each push, with compiler warnings treated as errors.
+- Built a `Cnpj` value object in C# that validates the *Cadastro Nacional da Pessoa Jurídica* (CNPJ), the Brazilian company registration number, including the new alphanumeric format adopted in July 2026, covered by 18 xUnit tests with 100% line coverage and 96% branch coverage.
+- Set up a CI pipeline in GitHub Actions that builds the .NET 10 solution, runs every test and publishes the coverage report on each push, with compiler warnings treated as errors.
 
 **Result (target):** Monthly invoicing reduced to a single click from a saved template, with the new tax fields filled in automatically and an auditable history of every invoice sent.
 
@@ -33,8 +33,8 @@
 - Issue invoices through the official **National NFS-e API**.
 - Keep an invoice template per customer, so recurring invoices take one click.
 - Calculate and display the new IBS/CBS tax fields.
-- Store every issued invoice and its XML file for auditing.
-- Support the monthly *Simples Nacional* tax declaration (PGDAS-D, the Simples Nacional monthly revenue declaration).
+- Store every issued invoice and its Extensible Markup Language (XML) file for auditing.
+- Support the monthly *Simples Nacional* tax declaration through the *Programa Gerador do Documento de Arrecadação do Simples Nacional – Declaratório* (PGDAS-D).
 
 ## Engineering principles
 
@@ -45,7 +45,7 @@
 
 ## Planned architecture
 
-The backend follows **Clean Architecture** with **Domain-Driven Design (DDD)** and **Command Query Responsibility Segregation (CQRS)**, keeping each layer focused on a single responsibility.
+The backend follows **Clean Architecture** with **DDD** and **CQRS**, keeping each layer focused on a single responsibility.
 
 ```mermaid
 flowchart LR
@@ -74,7 +74,7 @@ flowchart LR
 | Frontend | Angular, TypeScript (planned) |
 | Testing | xUnit, code coverage with Coverlet |
 | API docs | OpenAPI (Swagger) |
-| Continuous Integration/Continuous Deployment (CI/CD) | GitHub Actions (Azure DevOps Pipelines also considered) |
+| CI/CD | GitHub Actions (Azure DevOps Pipelines also considered) |
 | Cloud | Microsoft Azure (App Service, Key Vault) — planned |
 
 ## Getting started
@@ -110,7 +110,7 @@ New layers (Application, Infrastructure, Web) will be added when the first use c
 - [ ] Service invoice domain model (provider, customer, service, amounts, IBS/CBS)
 - [ ] Customer invoice templates
 - [ ] Application layer with CQRS commands and queries
-- [ ] National NFS-e API client (DPS submission, query and cancellation)
+- [ ] National NFS-e API client (submission of the *Declaração de Prestação de Serviço* (DPS), the service declaration that generates the invoice, query and cancellation)
 - [ ] XML digital signature with e-CNPJ A1 certificate
 - [ ] Persistence and invoice history
 - [ ] Angular frontend
