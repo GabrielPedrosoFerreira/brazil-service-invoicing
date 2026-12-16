@@ -10,3 +10,4 @@ Format based on [Michael Nygard's ADR template](https://cognitect.com/blog/2011/
 | [0003](0003-protect-secrets-from-day-one.md) | Protect certificates and secrets from the first commit | Accepted |
 | [0004](0004-test-before-anything-real-is-sent.md) | Nothing real is sent before it passes a test environment or simulation | Accepted |
 | [0005](0005-host-on-azure-free-tiers.md) | Host on Microsoft Azure free tiers | Accepted |
+| [0006](0006-use-typescript-nestjs-and-angular.md) | Use TypeScript end to end: NestJS backend and Angular frontend | Accepted |

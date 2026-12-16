@@ -1,13 +1,15 @@
 # Brazil Service Invoicing
 
 [![CI](https://github.com/GabrielPedrosoFerreira/brazil-service-invoicing/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielPedrosoFerreira/brazil-service-invoicing/actions/workflows/ci.yml)
-![.NET](https://img.shields.io/badge/.NET-10-512BD4)
+![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6)
+![NestJS](https://img.shields.io/badge/NestJS-12-E0234E)
+![Node.js](https://img.shields.io/badge/Node.js-24-5FA04E)
 ![Angular](https://img.shields.io/badge/Angular-planned-DD0031)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 **Full stack application that lets small Brazilian companies issue their service invoices in one click, following the new national government standard and the 2026 tax reform.**
 
-**Keywords:** .NET 10 · C# · ASP.NET Core · RESTful Application Programming Interface (REST API) · Angular · TypeScript · Domain-Driven Design (DDD) · Command Query Responsibility Segregation (CQRS) · Clean Architecture · Test-Driven Development (TDD) · xUnit · Continuous Integration/Continuous Deployment (CI/CD) · GitHub Actions · Microsoft Azure
+**Keywords:** TypeScript · Node.js · NestJS · RESTful Application Programming Interface (REST API) · Angular · Full Stack · Domain-Driven Design (DDD) · Command Query Responsibility Segregation (CQRS) · Clean Architecture · Test-Driven Development (TDD) · Vitest · Continuous Integration/Continuous Deployment (CI/CD) · GitHub Actions · Microsoft Azure
 
 > **In plain words:** in Brazil, every company that sells a service must issue an electronic invoice to the government, called *Nota Fiscal de Serviço Eletrônica* (**NFS-e**), the electronic service invoice. Until recently each city had its own system; now there is a single national one, and new taxes are being added to every invoice. This project automates that process, from filling in the invoice to sending it to the government and keeping its records.
 
@@ -23,8 +25,8 @@
 
 **Result so far:**
 
-- Built a `Cnpj` value object in C# that validates the *Cadastro Nacional da Pessoa Jurídica* (CNPJ), the Brazilian company registration number, including the new alphanumeric format adopted in July 2026, covered by 18 xUnit tests with 100% line coverage and 96% branch coverage.
-- Set up a CI pipeline in GitHub Actions that builds the .NET 10 solution, runs every test and publishes the coverage report on each push, with compiler warnings treated as errors.
+- Built a `Cnpj` value object in TypeScript that validates the *Cadastro Nacional da Pessoa Jurídica* (CNPJ), the Brazilian company registration number, including the new alphanumeric format adopted in July 2026, covered by 19 Vitest unit tests with 100% line coverage and 93% branch coverage.
+- Set up a CI pipeline in GitHub Actions that lints, builds and tests the NestJS API on each push, enforces a minimum of 80% coverage on the domain layer and scans every commit for leaked secrets.
 
 **Result (target):** Monthly invoicing reduced to a single click from a saved template, with the new tax fields filled in automatically and an auditable history of every invoice sent.
 
@@ -49,7 +51,7 @@ The backend follows **Clean Architecture** with **DDD** and **CQRS**, keeping ea
 
 ```mermaid
 flowchart LR
-    UI[Angular single-page application] -->|HTTPS / REST| API[ASP.NET Core API]
+    UI[Angular single-page application] -->|HTTPS / REST| API[NestJS REST API]
     API --> APP[Application<br/>commands and queries]
     APP --> DOM[Domain<br/>entities, value objects, rules]
     APP --> INF[Infrastructure<br/>persistence, gateways]
@@ -61,47 +63,51 @@ flowchart LR
 | Layer | Responsibility |
 | --- | --- |
 | **Domain** | Entities, value objects and business rules (e.g. `Cnpj`, service invoice, tax breakdown). No external dependencies. |
-| **Application** | Use cases as commands (`IssueServiceInvoice`) and queries (`GetIssuedInvoices`), validation and orchestration. |
+| **Application** | Use cases as CQRS commands (`IssueServiceInvoice`) and queries (`GetIssuedInvoices`), validation and orchestration. |
 | **Infrastructure** | Database access, National NFS-e API client, XML signing with the e-CNPJ certificate. |
-| **API** | ASP.NET Core endpoints, versioned (`/api/v1`) and documented with OpenAPI. |
+| **API** | NestJS controllers, versioned (`/api/v1`) and documented with OpenAPI. |
 | **Web** | Angular single-page application (SPA) in TypeScript for issuing and browsing invoices. |
 
 ## Tech stack
 
 | Area | Technology |
 | --- | --- |
-| Backend | C#, .NET 10, ASP.NET Core (REST API, minimal APIs) |
+| Backend | TypeScript, Node.js 24, NestJS 12 (REST API, `@nestjs/cqrs` when the first use case arrives) |
 | Frontend | Angular, TypeScript (planned) |
-| Testing | xUnit, code coverage with Coverlet |
-| API docs | OpenAPI (Swagger) |
+| Testing | Vitest (unit and end-to-end), Supertest, V8 coverage |
+| API docs | OpenAPI (Swagger) — planned |
+| Code quality | Oxlint, Prettier, gitleaks |
 | CI/CD | GitHub Actions (Azure DevOps Pipelines also considered) |
 | Cloud | Microsoft Azure (App Service, Key Vault) — planned |
 
 ## Getting started
 
-Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Prerequisites: [Node.js 24](https://nodejs.org/) (npm 11).
 
 ```bash
 git clone https://github.com/GabrielPedrosoFerreira/brazil-service-invoicing.git
 cd brazil-service-invoicing
-dotnet build
-dotnet test
-dotnet run --project src/NfseIssuer.Api
+cd backend
+npm ci
+npm test
+npm run start:dev
 ```
 
-The API exposes a health check at `GET /health` and, in development, the OpenAPI document at `GET /openapi/v1.json`.
+The API listens on port 3000 and exposes a health check at `GET /health`. Business endpoints live under `/api/v1`.
 
 ## Project structure
 
 ```text
-src/
-  NfseIssuer.Api/         ASP.NET Core API (entry point)
-  NfseIssuer.Domain/      Domain model and business rules
-tests/
-  NfseIssuer.Domain.Tests/ Unit tests for the domain
+backend/                 NestJS REST API
+  src/
+    domain/              Domain model and business rules (no framework dependencies)
+    health/              Health check endpoint
+  test/                  End-to-end tests
+docs/adr/                Architecture Decision Records
+frontend/                Angular application (planned)
 ```
 
-New layers (Application, Infrastructure, Web) will be added when the first use case needs them.
+New layers (application, infrastructure, frontend) will be added when the first use case needs them.
 
 ## Roadmap
 
@@ -129,13 +135,13 @@ Later versions: Azure Key Vault and encryption at rest (V2); multi-user support 
 
 ## Architecture decisions
 
-Key decisions are recorded as ADRs in [`docs/adr`](docs/adr): direct integration with the National NFS-e API, the official PGDAS-D API for the monthly tax slip, secret protection, test-first releases and Azure free-tier hosting.
+Key decisions are recorded as ADRs in [`docs/adr`](docs/adr): TypeScript end to end (NestJS and Angular), direct integration with the National NFS-e API, the official PGDAS-D API for the monthly tax slip, secret protection, test-first releases and Azure free-tier hosting.
 
 ## Conventions
 
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`).
-- **Code:** official [C# coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions) and the [Angular style guide](https://angular.dev/style-guide); warnings are treated as errors.
-- **Tests:** `Method_Scenario_ExpectedResult` naming; domain rules are written test-first.
+- **Code:** [NestJS](https://docs.nestjs.com/) and [Angular style guide](https://angular.dev/style-guide) conventions, TypeScript strict mode, Oxlint and Prettier.
+- **Tests:** behavior-focused descriptions; domain rules are written test-first.
 
 ## License
 

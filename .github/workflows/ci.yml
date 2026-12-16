@@ -11,31 +11,42 @@ permissions:
 
 jobs:
   backend:
-    name: Build and test (.NET)
+    name: Lint, build and test (NestJS)
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-node@v4
         with:
-          global-json-file: global.json
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Restore
-        run: dotnet restore
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
 
       - name: Build
-        run: dotnet build --no-restore --configuration Release
+        run: npm run build
 
-      - name: Test
-        run: dotnet test --no-build --configuration Release --collect:"XPlat Code Coverage" --results-directory ./TestResults
+      - name: Unit tests with coverage
+        run: npm run test:cov
+
+      - name: End-to-end tests
+        run: npm run test:e2e
 
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: coverage
-          path: TestResults/**/coverage.cobertura.xml
+          path: backend/coverage
 
   secret-scan:
     name: Secret scan (gitleaks)
