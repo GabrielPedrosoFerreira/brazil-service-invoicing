@@ -488,9 +488,25 @@ dist/
 coverage/
 *.tsbuildinfo
 
-## Local secrets and certificates — never commit
+## Secrets, certificates and personal data — never commit
+# Digital certificates and private keys (e-CNPJ A1)
 *.pfx
 *.p12
+*.pem
+*.key
+*.cer
+*.crt
+# Environment files (only the empty template is versioned)
 .env
 .env.*
+!.env.example
 appsettings.*.local.json
+# Local database
+*.db
+*.sqlite
+*.sqlite3
+# Issued invoices and tax documents (XML, PDF) contain taxpayer data
+invoices/
+documents/
+storage/
+*.invoice.xml
