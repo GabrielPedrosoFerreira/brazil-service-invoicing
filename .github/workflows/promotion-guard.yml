@@ -1,0 +1,26 @@
+name: Promotion guard
+
+# main is production: it only receives pull requests from develop,
+# after CI has passed on develop.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  source-branch:
+    name: Only develop can be promoted to main
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check source branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" != "develop" ]; then
+            echo "Pull requests to main must come from develop (got '$HEAD_REF')."
+            exit 1
+          fi
+          echo "Source branch is develop."

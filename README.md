@@ -136,6 +136,7 @@ Key decisions are recorded as ADRs in [`docs/adr`](docs/adr): TypeScript end to 
 
 ## Conventions
 
+- **Branches:** changes land on `develop` first and are promoted to `main` (production) only through a pull request after CI passes; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`, `ci:`).
 - **Code:** [NestJS](https://docs.nestjs.com/) and [Angular style guide](https://angular.dev/style-guide) conventions, TypeScript strict mode, Oxlint and Prettier.
 - **Tests:** behavior-focused descriptions; domain rules are written test-first.
